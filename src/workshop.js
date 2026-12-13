@@ -347,16 +347,16 @@ export function apparatus(g, p, mt) {
   } else if (isH(p)) {
     cyl(lower, 0, -105, 0, 192, 24, dark, 96)
     cyl(lower, 0, -85, 0, 177, 22, steel, 96)
-    cyl(lower, 0, -47, 0, 142, 58, parker, 96)
+    if (!flex) cyl(lower, 0, -47, 0, 142, 58, parker, 96)
     for (let j = 0; j < 12; j++) {
       const u = (j * Math.PI) / 6
       screw(lower, 160 * Math.sin(u), -73, 160 * Math.cos(u), 7, 'y')
     }
     cyl(lower, 0, -72, 0, 150, 4, iron, 96)
-    cyl(lower, 0, -24, 0, 143, 5, spindle, 96)
-    cyl(lower, 0, -21, 0, 139, 3, black, 96)
+    if (!flex) cyl(lower, 0, -24, 0, 143, 5, spindle, 96)
+    if (!flex) cyl(lower, 0, -21, 0, 139, 3, black, 96)
     cyl(lower, 0, -115, 0, 193, 3, steel, 96)
-    for (let i = 0; i < 4; i++) cyl(lower, 0, -65 + i * 10, 0, 143, 3, iron, 96)
+    if (!flex) for (let i = 0; i < 4; i++) cyl(lower, 0, -65 + i * 10, 0, 143, 3, iron, 96)
     for (const s of [-1, 1]) {
       cyl(lower, 154 * s, -73, 0, 12, 15, steel, 6)
       if (!flex) {
@@ -414,9 +414,9 @@ export function apparatus(g, p, mt) {
     for (const x of [-43, 43]) screw(upper, x, 90, 146, 2.1)
     label(upper, 70, 89, 128, 26, 23, '⚠', '#212325', 'transparent').rotation.y = 0.49
     if (flex) {
-      box(lower, 0, -53, 0, 2 * w - 80, 46, 275, steel, 4)
+      box(lower, 0, -53, 0, 2 * w - 80, 46, 342, steel, 4)
       box(upper, 0, 45, 0, Math.max(260, spacing + 130), 45, 246, steel, 4)
-      for (let k = -300; k <= 300; k += 10) box(lower, k, -42, 138, 1, k % 50 === 0 ? 18 : 8, 1, black)
+      for (let k = -300; k <= 300; k += 10) box(lower, k, -42, 171.4, 1, k % 50 === 0 ? 18 : 8, 1, black)
       if (mt.fixture) {
         for (const [a, i, Y] of [
           [lower, span, -1],
@@ -467,7 +467,7 @@ export function apparatus(g, p, mt) {
       const pin =
         id === 'A01' &&
         ((!p.support.startsWith('Empotrado') && u < 0) || (!p.support.endsWith('Empotrado') && u > 0))
-      cyl(a, 0, u * 212, 0, 72, 214, chrome)
+      cyl(a, 0, u * 220, 0, 72, 240, chrome)
       cyl(a, 0, u * 133, 0, 112, 55, dark)
       cyl(a, 0, u * 104, 0, 107, 9, steel)
       if (!mt.fixture) continue
@@ -481,7 +481,7 @@ export function apparatus(g, p, mt) {
           [
             [s * 100, u * 61, 0],
             [s * 136, u * 62, 0],
-            [s * 169, u * 126, -34],
+            [s * 169, u * 125, -34],
             [s * 160, u * 183, -94],
             [s * 89, u * 221, -78],
             [s * 51, u * 212, -22],
@@ -510,8 +510,8 @@ export function apparatus(g, p, mt) {
         [
           [-88, -42, -4],
           [-109, -134, -26],
-          [-200, -221, -125],
-          [-266, -free * 0.5 - 74, -85],
+          [-185, -free * 0.35 - 55, -121],
+          [-266, -free * 0.55 - 145, -85],
         ],
         3,
       )
@@ -534,7 +534,7 @@ export function apparatus(g, p, mt) {
   if (id !== 'A02') guard.rotation.y = mt.guard ? 0 : 1.75
   else guard.visible = mt.guard
   if (id === 'H01' || id === 'H03') {
-    const X = 197
+    const X = split ? 220 : 197
     box(acc, X, -107, 55, 30, 20, 36, black, 3)
     cyl(acc, X, -107, 44, 19, 40, steel, 32)
     cyl(acc, X, -5, 44, 6, 171, chrome, 32)
@@ -576,7 +576,9 @@ export function apparatus(g, p, mt) {
       upper.position.y =
         y + (isH(p) ? (1 - a.contact) * 18 : 0) + (id === 'A03' ? 1 : -1) * a.delta * amp * (flex ? 0.68 : 1)
       tool.rotation.z = a.angle * rad
-      sensor.position.y = (free + a.delta * amp) * 0.43
+      sensor.position.y = free * 0.43 + a.delta * 0.43
+      sensor.scale.y = 1 + (id === 'A03' ? a.eps : 0)
+      if (id === 'A01' && p.support.endsWith('Libre')) upper.position.x = a.lateral * amp
     },
   }
 }

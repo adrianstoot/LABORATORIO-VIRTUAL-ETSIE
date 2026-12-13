@@ -25,12 +25,37 @@ import { console3D } from './instrument.js'
 import { sample } from './specimen.js'
 import { dimensions, clamp, isH, defaults, model } from './physics.js'
 export function stage(host, onPick) {
+  const surface = document.createElement('canvas')
+  const gl = surface.getContext('webgl2', {
+    antialias: true,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  })
+  if (!gl) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<main class="unavailable"><h2>Laboratorio de materiales</h2><p>El navegador no ha podido activar WebGL 2. Comprueba la aceleración gráfica o abre el laboratorio en otro navegador actualizado.</p></main>',
+    )
+    document.body.classList.add('noWebGL')
+    return null
+  }
   const renderer = new T.WebGLRenderer({
+    canvas: surface,
+    context: gl,
     antialias: true,
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   })
   const el = renderer.domElement
+  const loading = host.querySelector('#loading')
+  el.addEventListener('webglcontextlost', () => {
+    loading.textContent = 'Recuperando el contexto gráfico…'
+    loading.hidden = false
+  })
+  el.addEventListener('webglcontextrestored', () => {
+    loading.hidden = true
+    dirty = true
+  })
   host.prepend(el)
   renderer.info.autoReset = false
   renderer.shadowMap.enabled = true
@@ -71,6 +96,7 @@ export function stage(host, onPick) {
     focus = 'home'
   controls.addEventListener('change', () => (dirty = true))
   T.DefaultLoadingManager.onLoad = () => {
+    loading.hidden = true
     dirty = true
   }
   const env = new T.PMREMGenerator(renderer)
@@ -93,7 +119,8 @@ export function stage(host, onPick) {
   sun.position.set(-1250, 825, 880)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { near: 20, far: 3200, left: -790, right: 790, top: 958, bottom: -864 })
-  sun.shadow.mapSize.set(2048, 2048)
+  const shadowSize = innerWidth < 740 ? 1024 : 2048
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   sun.shadow.normalBias = 0.65
   sun.shadow.bias = -0.00015
   sun.shadow.radius = 4
@@ -117,8 +144,8 @@ export function stage(host, onPick) {
   staticLab.traverse((o) => (o.castShadow = false))
   // Profundidad del búfer en mm. El muestreo se limita al fondo, fuera de la zona enfocada.
   const target = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    samples: 4,
+    type: gl.getExtension('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
+    samples: Math.min(gl.getParameter(gl.MAX_SAMPLES), innerWidth < 740 ? 2 : 4),
     depthTexture: new T.DepthTexture(1, 1),
   })
   const post = new T.Scene(),
@@ -165,6 +192,7 @@ export function stage(host, onPick) {
     dirty = false
     renderer.info.reset()
     const dist = camera.position.distanceTo(controls.target)
+    staticLab.visible = innerWidth >= 740 || dist > 2020 || Math.abs(controls.target.x) > 900
     uniforms.focus.value = dist
     uniforms.blur.value = blur
     renderer.setRenderTarget(target)
@@ -375,7 +403,17 @@ export function stage(host, onPick) {
     }
     caliper.visible = tool === 'measure' && mt.mounted
     arrows.visible = a.F > 0
-    for (const v of arrows.children) v.setLength(28 + (84 * a.F) / m.peak, 20, 15)
+    for (const [j, v] of arrows.children.entries()) {
+      const length = 28 + (84 * a.F) / m.peak
+      v.setLength(length, 20, 15)
+      if (p.id === 'A02') {
+        const theta = a.angle * rad
+        const normal = V(-Math.sin(theta), Math.cos(theta), 0).multiplyScalar(j ? -1 : 1)
+        const R = (p.d + p.mandrel) * 0.5
+        v.position.set(R * Math.sin(theta), R * (1 - Math.cos(theta)), 62).addScaledVector(normal, -length - 4)
+        v.setDirection(normal)
+      }
+    }
     dirty = true
   }
   const ray = new T.Raycaster(),

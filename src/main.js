@@ -1258,8 +1258,14 @@ dialog.addEventListener('close', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause()
 })
-config(Object.hasOwn(tests, location.hash.slice(1)) ? location.hash.slice(1) : 'H01')
-requestAnimationFrame(tick)
+if (s) {
+  config(Object.hasOwn(tests, location.hash.slice(1)) ? location.hash.slice(1) : 'H01')
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1)
+    if (Object.hasOwn(tests, id) && p.id !== id) config(id)
+  })
+  requestAnimationFrame(tick)
+}
 if (import.meta.env.DEV) {
   window.s = s
   Object.defineProperty(window, '__THREE_GAME_DIAGNOSTICS__', {

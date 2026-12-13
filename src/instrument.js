@@ -31,7 +31,7 @@ export function console3D(parent, p, m, position = [520, 38, 172]) {
   box(a, -172, -216, -32, 335, 35, 43, dark, 5)
   box(a, -150, -216, -32, 286, 23, 48, steel, 4)
   cyl(a, -29, -169, -32, 30, 70, iron)
-  cyl(a, -318, -216, -32, 43, 78, steel)
+  cyl(a, -318, -226, -32, 36, 44, steel)
   const screen = group(a, 0, 45, 0)
   screen.rotation.y = -17 * rad
   screen.rotation.x = -7 * rad
