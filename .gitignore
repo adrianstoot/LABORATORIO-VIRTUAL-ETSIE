@@ -1,0 +1,15 @@
+node_modules/
+dist/
+output/
+*.log
+*.env*
+Captura.JPG
+REVISION.md
+.playwright-cli/
+tests/hdr.js
+tests/pass.js
+tests/inspector.mjs
+public/concrete_wall_*
+public/metal_plate_02_*
+public/metal_plate_nor_gl.jpg
+public/rough_concrete_Rough.jpg
